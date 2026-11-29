@@ -215,16 +215,4 @@ For a real deployment, move the Fernet key to a secret manager, serve over HTTPS
 
 ## Repository hygiene
 
-`.gitignore` excludes generated and sensitive files:
-
-```gitignore
-hospital.db
-secret.key
-screenshots/
-report/*.pdf
-__pycache__/
-.venv/
-.streamlit/secrets.toml
-```
-
-Report source files (`report/*.md`, `report/generate_report.py`) remain tracked so the PDF can be rebuilt from source.
+Generated and sensitive files are excluded through the repository's `.gitignore`; open that file for the full list. Report source files (`report/*.md`, `report/generate_report.py`) remain tracked so the PDF can be rebuilt from source.
