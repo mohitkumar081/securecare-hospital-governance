@@ -1,0 +1,46 @@
+# --- Generated demo data / secrets -----------------------------------------
+# Both files are recreated automatically by database.py on the first run.
+# secret.key is a local demo key and must never be committed.
+hospital.db
+*.db
+*.sqlite
+*.sqlite3
+secret.key
+*.key
+
+# --- Generated deliverables -------------------------------------------------
+# Keep the report source (report/*.md and report/generate_report.py) tracked.
+report/*.pdf
+screenshots/
+
+# --- Python caches ----------------------------------------------------------
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Virtual environments ---------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# --- Jupyter ----------------------------------------------------------------
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# --- Streamlit / tooling ----------------------------------------------------
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+
+# --- OS / editor noise ------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
