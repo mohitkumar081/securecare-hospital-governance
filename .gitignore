@@ -8,10 +8,9 @@ hospital.db
 secret.key
 *.key
 
-# --- Generated deliverables -------------------------------------------------
-# Keep the report source (report/*.md and report/generate_report.py) tracked.
-report/*.pdf
-report/*.docx
+# --- Local report deliverables ----------------------------------------------
+# The report folder is kept local only and is not published to the repository.
+report/
 screenshots/
 
 # --- Python caches ----------------------------------------------------------
