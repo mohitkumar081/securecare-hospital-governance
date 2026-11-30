@@ -11,6 +11,7 @@ secret.key
 # --- Generated deliverables -------------------------------------------------
 # Keep the report source (report/*.md and report/generate_report.py) tracked.
 report/*.pdf
+report/*.docx
 screenshots/
 
 # --- Python caches ----------------------------------------------------------
