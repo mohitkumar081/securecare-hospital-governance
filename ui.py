@@ -3,9 +3,8 @@ ui.py
 =====
 Design system for SecureCare.
 
-Dark, card-based console with vivid cyan / yellow / purple gradients (matching
-the reference), Plus Jakarta Sans typography, and a classy split-screen
-authentication experience.
+Dark, card-based console with a calm green accent, Plus Jakarta Sans typography,
+and a focused single-card authentication experience.
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ h1,h2,h3,h4{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;
   font-weight:700;color:var(--text);letter-spacing:-.4px;}
 h1{font-size:2.1rem !important;} h2{font-size:1.35rem !important;} h3{font-size:1.08rem !important;}
 p,label,div,span,td,th,li{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;color:var(--text);}
-.eyebrow{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--cyan);
+.eyebrow{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--green);
   font-weight:800;margin-bottom:6px;}
 .muted{color:var(--muted);font-size:12.5px;line-height:1.6;}
 .small{color:var(--dim);font-size:11px;line-height:1.5;}
@@ -49,10 +48,10 @@ p,label,div,span,td,th,li{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;
 .sidebar-brand{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px;}
 .sidebar-logo{display:flex;align-items:center;gap:11px;}
 .sidebar-monogram{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;
-  justify-content:center;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-weight:800;font-size:18px;color:#10242A;
-  background:linear-gradient(135deg,#00CACF,#00A4B5);box-shadow:0 6px 16px rgba(0,202,207,.22);}
+  justify-content:center;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-weight:800;font-size:18px;color:#07231A;
+  background:linear-gradient(135deg,#3ED09B,#1B9C74);box-shadow:0 6px 16px rgba(62,208,155,.22);}
 .sidebar-name{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-size:17px;font-weight:800;letter-spacing:1.6px;color:#FFFFFF;}
-.sidebar-sub{font-size:9px;letter-spacing:1.9px;text-transform:uppercase;color:var(--cyan);margin-top:2px;font-weight:700;}
+.sidebar-sub{font-size:9px;letter-spacing:1.9px;text-transform:uppercase;color:var(--green);margin-top:2px;font-weight:700;}
 .status-line{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:6px 0;
   border-bottom:1px solid rgba(255,255,255,.06);}
 .status-line span:last-child{color:#F2F5F8 !important;font-variant-numeric:tabular-nums;font-weight:600;}
@@ -65,9 +64,9 @@ p,label,div,span,td,th,li{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;
   padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:22px;}
 .page-title{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-size:28px;font-weight:800;color:#FFFFFF;line-height:1.15;margin:0;}
 .page-sub{color:var(--muted);font-size:12.5px;margin-top:6px;}
-.role-badge{border:1px solid rgba(0,202,207,.5);color:var(--cyan);border-radius:999px;
+.role-badge{border:1px solid rgba(62,208,155,.45);color:var(--green);border-radius:999px;
   padding:7px 15px;font-size:10px;letter-spacing:1.7px;text-transform:uppercase;font-weight:800;
-  white-space:nowrap;background:rgba(0,202,207,.09);}
+  white-space:nowrap;background:rgba(62,208,155,.09);}
 
 /* Gradient metric cards */
 .card-grid{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
@@ -84,80 +83,50 @@ p,label,div,span,td,th,li{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;
 .tone-purple{background:linear-gradient(135deg,#A038E6 0%,#6C2AB4 100%);}
 .tone-green{background:linear-gradient(135deg,#3ED09B 0%,#1B8E73 100%);}
 
-/* Authentication */
-:root{--auth-height:clamp(540px,calc(100vh - 110px),720px);}
-div[data-testid="stColumn"]:has(.auth-hero){align-self:stretch;}
-.auth-hero{position:sticky;top:14px;align-self:flex-start;width:100%;box-sizing:border-box;
-  border-radius:24px;padding:40px 38px;height:var(--auth-height);min-height:540px;overflow:hidden;
-  background:radial-gradient(circle at 12% 16%,rgba(0,202,207,.52) 0,transparent 38%),
-             radial-gradient(circle at 92% 80%,rgba(160,56,230,.52) 0,transparent 42%),
-             linear-gradient(150deg,#16303F 0%,#252246 55%,#122631 100%);
-  border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 52px rgba(0,0,0,.36);}
-.auth-hero:before{content:"";position:absolute;left:-60px;bottom:-90px;width:280px;height:280px;
-  border-radius:50%;border:1px solid rgba(0,202,207,.3);}
-.auth-hero:after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;
-  border-radius:50%;border:1px solid rgba(160,56,230,.32);}
-.auth-hero h1{color:#FFFFFF;font-size:2.55rem !important;line-height:1.1;margin:12px 0 16px !important;}
-.auth-hero p{color:#D4DEE8;font-size:13.5px;line-height:1.75;max-width:420px;}
-.auth-hero .eyebrow{color:#7CE9EC;}
-.hero-cards{display:flex;gap:11px;margin-top:30px;position:relative;z-index:1;}
-.hero-card{flex:1;border-radius:14px;padding:15px 13px;color:#FFFFFF;
-  box-shadow:0 12px 24px rgba(0,0,0,.26);}
-.hero-card .num{font-size:9.5px;letter-spacing:1.6px;font-weight:800;opacity:.85;}
-.hero-card .txt{font-size:11.5px;font-weight:800;margin-top:7px;letter-spacing:.2px;}
-.hero-card.cyan{background:linear-gradient(135deg,#00CACF 0%,#008E9D 100%);}
-.hero-card.yellow{background:linear-gradient(135deg,#EFDA6B 0%,#C79C2E 100%);color:#2C2410;}
-.hero-card.yellow .num{color:#3B3218;}
-.hero-card.purple{background:linear-gradient(135deg,#A038E6 0%,#6726AB 100%);}
-.auth-foot{margin-top:32px;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#9FB3C4;}
-.accent-strip{height:4px;border-radius:999px;margin-bottom:12px;
-  background:linear-gradient(90deg,#00CACF 0%,#EFDA6B 52%,#A038E6 100%);}
-.auth-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;
-  justify-content:center;font-weight:800;font-size:18px;color:#06252A;margin-bottom:12px;
-  background:linear-gradient(135deg,#00CACF,#EFDA6B);box-shadow:0 8px 18px rgba(0,202,207,.22);}
-div[data-testid="stColumn"]:has(.auth-icon):not(:has(.auth-hero)){
-  border-radius:24px;padding:26px 24px;box-sizing:border-box;
-  height:var(--auth-height);min-height:540px;max-height:var(--auth-height);
-  overflow-y:auto;overscroll-behavior:contain;
-  scrollbar-width:thin;scrollbar-color:#00A9B4 transparent;
-  background:linear-gradient(165deg,#2C2F38 0%,#22242B 100%) !important;
-  border:1px solid rgba(0,202,207,.25) !important;
-  box-shadow:0 22px 52px rgba(0,0,0,.30) !important;}
-div[data-testid="stColumn"]:has(.auth-icon):not(:has(.auth-hero))::-webkit-scrollbar{width:6px;}
-div[data-testid="stColumn"]:has(.auth-icon):not(:has(.auth-hero))::-webkit-scrollbar-thumb{
-  background:linear-gradient(#00CACF,#A038E6);border-radius:999px;}
-div[data-testid="stColumn"]:has(.auth-icon):not(:has(.auth-hero)) [role="tab"][aria-selected="true"]{
-  color:var(--purple) !important;border-bottom-color:var(--purple) !important;}
-.panel-top{height:5px;border-radius:999px;margin:0 0 16px;
-  background:linear-gradient(90deg,#00CACF 0%,#EFDA6B 50%,#A038E6 100%);}
-.auth-title{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-size:22px;font-weight:800;
-  background:linear-gradient(90deg,#FFFFFF 0%,#9FE9EB 100%);-webkit-background-clip:text;
-  background-clip:text;-webkit-text-fill-color:transparent;}
-.auth-sub{color:var(--muted);font-size:12px;margin-top:4px;}
-.signup-hero{border-radius:14px;padding:14px 16px;margin-bottom:16px;position:relative;overflow:hidden;
-  background:radial-gradient(circle at 100% 0%,rgba(160,56,230,.35),transparent 55%),
-             linear-gradient(120deg,rgba(0,202,207,.17),rgba(239,218,107,.09));
-  border:1px solid rgba(0,202,207,.24);}
-.signup-hero:after{content:"";position:absolute;right:-18px;bottom:-28px;width:90px;height:90px;
-  border-radius:50%;border:1px solid rgba(0,202,207,.22);}
-.signup-dots{display:flex;gap:5px;margin-bottom:8px;}
-.signup-dots i{height:6px;width:6px;border-radius:50%;display:block;}
-.signup-dots i:nth-child(1){background:var(--cyan);}
-.signup-dots i:nth-child(2){background:var(--yellow);}
-.signup-dots i:nth-child(3){background:var(--purple);}
-.signup-title{font-size:13px;font-weight:800;color:#FFFFFF;letter-spacing:.2px;}
-.signup-sub{font-size:11px;color:#AEBBC8;margin-top:3px;}
-[data-testid="stContainer"]:has(.panel-top) label{color:#D3DCE5 !important;font-size:11.5px !important;
-  font-weight:600 !important;}
-[data-testid="stContainer"]:has(.panel-top) input:focus{border-color:var(--purple) !important;
-  box-shadow:0 0 0 2px rgba(160,56,230,.2) !important;}
+/* Authentication — one calm, centered card; the real sidebar stays the left side */
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]){
+  max-width:560px;max-height:calc(100vh - 60px);margin:4px auto 0;padding:16px 28px 14px !important;
+  background:#23262D !important;border:1px solid #363B44 !important;
+  border-radius:18px !important;box-shadow:0 18px 44px rgba(0,0,0,.28) !important;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3ED09B transparent;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"])::-webkit-scrollbar{width:6px;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"])::-webkit-scrollbar-thumb{
+  background:linear-gradient(#3ED09B,#1B9C74);border-radius:999px;}
+.auth-mark{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-weight:800;font-size:14px;color:#07231A;margin-bottom:8px;
+  background:linear-gradient(135deg,#3ED09B 0%,#1B9C74 100%);
+  box-shadow:0 8px 18px rgba(62,208,155,.18);}
+.auth-card .eyebrow{color:var(--green);font-size:9px;margin-bottom:4px;}
+.auth-title{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-size:20px;font-weight:800;
+  color:#FFFFFF;line-height:1.2;margin:0;}
+.auth-sub{color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:4px;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) [role="tablist"]{
+  border-bottom:1px solid var(--line);gap:22px;margin-top:8px;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) [role="tab"]{
+  color:var(--muted) !important;font-size:12px !important;font-weight:700 !important;padding:8px 2px !important;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) [role="tab"][aria-selected="true"]{
+  color:var(--green) !important;border-bottom-color:var(--green) !important;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) label{
+  color:#D3DCE5 !important;font-size:11.5px !important;font-weight:600 !important;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) input:focus{
+  border-color:var(--green) !important;box-shadow:0 0 0 2px rgba(62,208,155,.18) !important;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) input{
+  min-height:34px !important;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) .stCheckbox{
+  margin-top:2px !important;margin-bottom:2px !important;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) [data-testid="stElementContainer"]{
+  margin-bottom:2px !important;}
+div[data-testid="stVerticalBlock"]:has(.auth-card):has(> [data-testid="stTabs"]) [data-testid="stVerticalBlock"]{
+  gap:0 !important;}
+.form-note{font-size:11px;color:var(--dim);line-height:1.5;margin-top:10px;}
 .auth-divider{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:10px;
-  letter-spacing:1.2px;text-transform:uppercase;margin:16px 0 10px;}
+  letter-spacing:1.2px;text-transform:uppercase;margin:12px 0 8px;}
 .auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1;}
-.demo-chips{display:flex;flex-wrap:wrap;gap:8px;}
-.demo-chip{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:10.5px;
-  color:#C9D3DD;background:#2E3038;}
-.demo-chip b{color:var(--cyan);font-weight:700;}
+.demo-list{display:flex;flex-direction:column;gap:6px;}
+.demo-row{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);
+  border-radius:9px;padding:7px 11px;background:#1E2127;font-size:11px;}
+.demo-row b{color:#DCE6EE;font-weight:700;}
+.demo-row span{color:var(--muted);font-variant-numeric:tabular-nums;}
 
 /* Cards, tabs, tables */
 [data-testid="stContainer"]{border-radius:var(--radius) !important;border-color:var(--line) !important;
@@ -185,14 +154,14 @@ div[data-testid="stColumn"]:has(.auth-icon):not(:has(.auth-hero)) [role="tab"][a
 .stButton > button:hover{border-color:var(--cyan) !important;color:var(--cyan) !important;}
 button[kind="primary"], button[kind="primaryFormSubmit"],
 button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-primaryFormSubmit"]{
-  background:linear-gradient(135deg,#00CACF 0%,#0094A6 100%) !important;
-  color:#06252A !important;border-color:transparent !important;
+  background:linear-gradient(135deg,#3ED09B 0%,#1B9C74 100%) !important;
+  color:#07231A !important;border-color:transparent !important;
   border-radius:10px !important;font-weight:800 !important;min-height:40px;
-  box-shadow:0 8px 18px rgba(0,202,207,.2) !important;}
+  box-shadow:0 8px 18px rgba(62,208,155,.18) !important;}
 button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover,
 button[data-testid="stBaseButton-primary"]:hover,
 button[data-testid="stBaseButton-primaryFormSubmit"]:hover{
-  filter:brightness(1.08);color:#06252A !important;}
+  filter:brightness(1.08);color:#07231A !important;}
 [data-testid="stAlert"]{border-radius:12px !important;background:#2B2D35 !important;
   border-left:3px solid var(--cyan) !important;}
 [data-testid="stAlert"] p{color:#DDE5ED !important;}
@@ -251,22 +220,12 @@ def metric_card(label: str, value, sub: str, tone: str) -> str:
 
 def auth_hero() -> str:
     return (
-        '<div class="auth-hero">'
-        '<div class="accent-strip"></div>'
-        '<div class="auth-icon">SC</div>'
-        '<div class="eyebrow">Secure hospital workspace</div>'
-        '<h1>Care, with<br>confidence.</h1>'
-        '<p>A privacy-centric record system built around the CIA triad. Every record is '
-        'minimised by default, protected by role, and accompanied by evidence of every access.</p>'
-        '<div class="hero-cards">'
-        '<div class="hero-card cyan"><div class="num">01 / CONFIDENTIALITY</div>'
-        '<div class="txt">Role-based access</div></div>'
-        '<div class="hero-card yellow"><div class="num">02 / INTEGRITY</div>'
-        '<div class="txt">Tamper-evident log</div></div>'
-        '<div class="hero-card purple"><div class="num">03 / AVAILABILITY</div>'
-        '<div class="txt">Continuous sync</div></div>'
+        '<div class="auth-card">'
+        '<div class="auth-mark">S</div>'
+        '<div class="eyebrow">Hospital access portal</div>'
+        '<div class="auth-title">Welcome back</div>'
+        '<div class="auth-sub">Sign in to your role-based workspace, or request an account.</div>'
         '</div>'
-        '<div class="auth-foot">GDPR aligned · Audit by design</div></div>'
     )
 
 

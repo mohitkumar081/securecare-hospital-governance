@@ -202,7 +202,7 @@ The repository has been checked for:
 - RBAC enforcement across all three roles
 - Consent, login, signup, logout and role-specific workflows
 - Anonymisation, audit filtering/export, retention and CSV backup
-- Sticky authentication panels and equal-height layout
+- Focused single-card authentication layout with responsive internal scrolling
 - Local-time timestamps for new and migrated records
 
 ---

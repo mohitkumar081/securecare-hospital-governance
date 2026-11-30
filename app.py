@@ -230,112 +230,94 @@ if not st.session_state["consent"]:
 
 
 # ---------------------------------------------------------------------------
-# Authentication screen — split layout with Sign in and classy Sign Up form
+# Authentication screen — one calm card with Sign in and Create account tabs
 # ---------------------------------------------------------------------------
 if not st.session_state["user"]:
-    left, right = st.columns([1.05, 0.95], gap="large")
-    with left:
+    with st.container():
         st.markdown(auth_hero(), unsafe_allow_html=True)
-    with right:
-        st.markdown('<div class="accent-strip"></div><div class="auth-icon">SC</div>', unsafe_allow_html=True)
-        st.markdown('<div class="eyebrow">Hospital access portal</div>', unsafe_allow_html=True)
-        st.markdown('<div class="auth-title">Welcome back</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="auth-sub">Sign in to your role-based workspace, or request an account.</div>',
-            unsafe_allow_html=True,
-        )
-        with st.container():
-            st.markdown('<div class="panel-top"></div>', unsafe_allow_html=True)
-            auth_tabs = st.tabs(["Sign in", "Create account"])
+        auth_tabs = st.tabs(["Sign in", "Create account"])
 
-            with auth_tabs[0]:
-                with st.form("login_form", clear_on_submit=True):
-                    username = st.text_input("Username", placeholder="Your account username")
-                    password = st.text_input("Password", type="password", placeholder="Your password")
-                    st.checkbox("Keep this session active", value=True)
-                    submit = st.form_submit_button("Sign in", type="primary", width="stretch")
-                if submit:
+        with auth_tabs[0]:
+            with st.form("login_form", clear_on_submit=True):
+                username = st.text_input("Username", placeholder="Your account username")
+                password = st.text_input("Password", type="password", placeholder="Your password")
+                st.checkbox("Keep this session active", value=True)
+                submit = st.form_submit_button("Sign in", type="primary", width="stretch")
+            if submit:
+                try:
+                    user = authenticate(username, password)
+                except sqlite3.Error as exc:
+                    st.error(f"Login unavailable: {exc}")
+                    log_action(None, "error", f"login DB error: {exc}")
+                    user = None
+                if user:
+                    st.session_state["user"] = user
+                    audit("login", f"Authenticated as {user['role']}")
+                    st.rerun()
+                else:
+                    st.error("Invalid username or password. Check the demo credentials below.")
+                    log_action(None, "failed_login", f"attempted username = {username!r}")
+            st.markdown('<div class="auth-divider">demo accounts</div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="demo-list">'
+                '<div class="demo-row"><b>Administrator</b><span>admin / admin123</span></div>'
+                '<div class="demo-row"><b>Doctor</b><span>Dr. Bob / doc123</span></div>'
+                '<div class="demo-row"><b>Receptionist</b><span>Alice_recep / rec123</span></div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+
+        with auth_tabs[1]:
+            with st.form("signup_form", clear_on_submit=True):
+                full_name = st.text_input("Full name", placeholder="e.g. Sarah Khan")
+                email = st.text_input("Email address", placeholder="name@hospital.org")
+                new_username = st.text_input("Choose a username", placeholder="At least 3 characters")
+                requested_role = st.selectbox("Requested role", ["Receptionist", "Doctor"])
+                new_password = st.text_input("Password", type="password", placeholder="At least 8 characters")
+                confirm_password = st.text_input("Confirm password", type="password")
+
+                score = sum(
+                    [
+                        len(new_password or "") >= 8,
+                        any(c.isupper() for c in new_password or ""),
+                        any(c.isdigit() for c in new_password or ""),
+                        any(not c.isalnum() for c in new_password or ""),
+                    ]
+                )
+                st.progress(score / 4, text="Password strength")
+                agree = st.checkbox("I accept the privacy notice and processing terms")
+                signup = st.form_submit_button("Create account", type="primary", width="stretch")
+
+            if signup:
+                if not agree:
+                    st.error("Please accept the privacy notice to continue.")
+                elif new_password != confirm_password:
+                    st.error("The two passwords do not match.")
+                else:
                     try:
-                        user = authenticate(username, password)
-                    except sqlite3.Error as exc:
-                        st.error(f"Login unavailable: {exc}")
-                        log_action(None, "error", f"login DB error: {exc}")
-                        user = None
-                    if user:
-                        st.session_state["user"] = user
-                        audit("login", f"Authenticated as {user['role']}")
-                        st.rerun()
-                    else:
-                        st.error("Invalid username or password. Check the demo credentials below.")
-                        log_action(None, "failed_login", f"attempted username = {username!r}")
-                st.markdown('<div class="auth-divider">demo accounts</div>', unsafe_allow_html=True)
-                st.markdown(
-                    '<div class="demo-chips">'
-                    '<span class="demo-chip"><b>Admin</b> admin / admin123</span>'
-                    '<span class="demo-chip"><b>Doctor</b> Dr. Bob / doc123</span>'
-                    '<span class="demo-chip"><b>Reception</b> Alice_recep / rec123</span>'
-                    '</div>',
-                    unsafe_allow_html=True,
-                )
-
-            with auth_tabs[1]:
-                st.markdown(
-                    '<div class="signup-hero"><div class="signup-dots"><i></i><i></i><i></i></div>'
-                    '<div class="signup-title">Request hospital access</div>'
-                    '<div class="signup-sub">A few details are all we need to prepare your workspace.</div>'
-                    '</div>',
-                    unsafe_allow_html=True,
-                )
-                with st.form("signup_form", clear_on_submit=True):
-                    full_name = st.text_input("Full name", placeholder="e.g. Sarah Khan")
-                    email = st.text_input("Email address", placeholder="name@hospital.org")
-                    new_username = st.text_input("Choose a username", placeholder="At least 3 characters")
-                    requested_role = st.selectbox("Requested role", ["Receptionist", "Doctor"])
-                    new_password = st.text_input("Password", type="password", placeholder="At least 8 characters")
-                    confirm_password = st.text_input("Confirm password", type="password")
-
-                    score = sum(
-                        [
-                            len(new_password or "") >= 8,
-                            any(c.isupper() for c in new_password or ""),
-                            any(c.isdigit() for c in new_password or ""),
-                            any(not c.isalnum() for c in new_password or ""),
-                        ]
-                    )
-                    st.progress(score / 4, text="Password strength")
-                    agree = st.checkbox("I accept the privacy notice and processing terms")
-                    signup = st.form_submit_button("Create account", type="primary", width="stretch")
-
-                if signup:
-                    if not agree:
-                        st.error("Please accept the privacy notice to continue.")
-                    elif new_password != confirm_password:
-                        st.error("The two passwords do not match.")
-                    else:
-                        try:
-                            new_id = create_user(
-                                new_username,
-                                new_password,
-                                requested_role.lower(),
-                                full_name,
-                                email,
-                            )
-                            log_action(
-                                None,
-                                "signup",
-                                f"created user_id={new_id}, role={requested_role.lower()}",
-                            )
-                            st.success(
-                                "Account created. Switch to the Sign in tab to continue. "
-                                "Administrator approval is required before clinical use."
-                            )
-                        except (sqlite3.Error, ValueError) as exc:
-                            st.error(f"Could not create account: {exc}")
-                st.markdown(
-                    '<p class="small">Self-registration is limited to Receptionist and Doctor roles. '
-                    'Passwords are stored as salted PBKDF2 hashes.</p>',
-                    unsafe_allow_html=True,
-                )
+                        new_id = create_user(
+                            new_username,
+                            new_password,
+                            requested_role.lower(),
+                            full_name,
+                            email,
+                        )
+                        log_action(
+                            None,
+                            "signup",
+                            f"created user_id={new_id}, role={requested_role.lower()}",
+                        )
+                        st.success(
+                            "Account created. Switch to the Sign in tab to continue. "
+                            "Administrator approval is required before clinical use."
+                        )
+                    except (sqlite3.Error, ValueError) as exc:
+                        st.error(f"Could not create account: {exc}")
+            st.markdown(
+                '<div class="form-note">Self-registration is limited to Receptionist and Doctor roles. '
+                'Passwords are stored as salted PBKDF2 hashes.</div>',
+                unsafe_allow_html=True,
+            )
     footer(uptime(), get_setting("last_sync"), "Authentication · PBKDF2 · audit enabled")
     st.stop()
 
