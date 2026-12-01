@@ -212,7 +212,3 @@ The repository has been checked for:
 For a real deployment, move the Fernet key to a secret manager, serve over HTTPS, replace SQLite with a managed database, ship logs to write-once storage or a SIEM, add MFA, and require formal approval for role changes. The local key and seed accounts exist only to make the project runnable without infrastructure.
 
 ---
-
-## Repository hygiene
-
-Generated and sensitive files are excluded through the repository's `.gitignore`; open that file for the full list. Report source files (`report/*.md`, `report/generate_report.py`) remain tracked so the PDF can be rebuilt from source.
