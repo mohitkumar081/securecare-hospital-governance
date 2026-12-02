@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from database import db
+from database import db, local_now
 
 
 def log_action(
@@ -38,14 +38,15 @@ def log_action(
 
 def _insert(conn: sqlite3.Connection, user: dict | None, action: str, details: str) -> None:
     conn.execute(
-        """INSERT INTO logs (user_id, username, role, action, details)
-           VALUES (?, ?, ?, ?, ?)""",
+        """INSERT INTO logs (user_id, username, role, action, details, timestamp)
+           VALUES (?, ?, ?, ?, ?, ?)""",
         (
             user.get("user_id") if user else None,
             user.get("username") if user else "anonymous",
             user.get("role") if user else "unauthenticated",
             action,
             str(details)[:500],
+            local_now(),
         ),
     )
 

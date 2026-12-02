@@ -595,7 +595,8 @@ elif current_role == "receptionist":
                     new_id = safe("Add patient", add_patient, name, contact, diagnosis, consent)
                     if new_id:
                         audit("add_record", f"Created patient_id={new_id}")
-                        st.success(f"Record #{new_id} added. Sensitive values are hidden from your role.")
+                        flash(f"Record #{new_id} added. Sensitive values are hidden from your role.")
+                        st.rerun()
 
     with tabs[1]:
         section_label("Amend a record")

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from security import (
@@ -33,13 +33,29 @@ from security import (
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "hospital.db"
 
-# SQLite's datetime('now','localtime') is UTC. The dashboard is a local clinic tool, so every
-# stored timestamp uses local time explicitly to avoid showing yesterday's date.
-SQL_LOCAL_NOW = "datetime('now','localtime')"
+# The clinic runs in Pakistan time. SQLite's datetime('now','localtime') follows
+# the server clock, which is UTC on Streamlit Cloud, so timestamps were showing
+# the wrong hour after deployment. All stored times are generated here instead.
+try:
+    from zoneinfo import ZoneInfo
+
+    CLINIC_TZ = ZoneInfo("Asia/Karachi")
+except Exception:  # pragma: no cover - fallback for stripped-down environments
+    CLINIC_TZ = timezone(timedelta(hours=5))
 
 
-def _local_now() -> str:
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+def local_now() -> str:
+    """Current clinic time as a SQLite-friendly string."""
+    return datetime.now(CLINIC_TZ).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def local_today() -> str:
+    """Current clinic date, used by the retention cutoff."""
+    return datetime.now(CLINIC_TZ).strftime("%Y-%m-%d")
+
+
+# Backwards-compatible alias for code that imported the private helper.
+_local_now = local_now
 
 
 SCHEMA = """
@@ -134,7 +150,7 @@ def _migrate_timestamps_to_local(conn: sqlite3.Connection) -> None:
     ).fetchone():
         return
 
-    offset = int((datetime.now() - datetime.utcnow()).total_seconds())
+    offset = int(datetime.now(CLINIC_TZ).utcoffset().total_seconds())
     shift = f"{offset:+d} seconds"
 
     for table, column in (
@@ -164,7 +180,7 @@ def _migrate_timestamps_to_local(conn: sqlite3.Connection) -> None:
     conn.execute(
         """INSERT OR REPLACE INTO settings (key, value, updated_at)
            VALUES ('timestamps_localized', '1', ?)""",
-        (_local_now(),),
+        (local_now(),),
     )
 
 
@@ -187,8 +203,8 @@ def init_db() -> None:
             ).fetchone()
             if not exists:
                 conn.execute(
-                    "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
-                    (username, hash_password(password), role),
+                    "INSERT INTO users (username, password, role, created_at) VALUES (?, ?, ?, ?)",
+                    (username, hash_password(password), role, local_now()),
                 )
 
         if conn.execute("SELECT COUNT(*) FROM patients").fetchone()[0] == 0:
@@ -196,14 +212,14 @@ def init_db() -> None:
                 ok, _ = validate_patient(name, contact, diagnosis)
                 if ok:
                     conn.execute(
-                        "INSERT INTO patients (name, contact, diagnosis) VALUES (?, ?, ?)",
-                        (name, contact, diagnosis),
+                        "INSERT INTO patients (name, contact, diagnosis, date_added) VALUES (?, ?, ?, ?)",
+                        (name, contact, diagnosis, local_now()),
                     )
 
         defaults = {
             "retention_days": "30",
-            "last_retention_check": _local_now(),
-            "last_sync": _local_now(),
+            "last_retention_check": local_now(),
+            "last_sync": local_now(),
             "consent_notice": "Personal data is processed for hospital care only. "
             "It is minimised, encrypted and audited. You may request access or erasure.",
         }
@@ -251,9 +267,9 @@ def create_user(username: str, password: str, role: str, full_name: str, email: 
         if conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
             raise ValueError("That username is already registered.")
         cur = conn.execute(
-            """INSERT INTO users (username, password, role, full_name, email)
-               VALUES (?, ?, ?, ?, ?)""",
-            (username, hash_password(password), role, full_name, email),
+            """INSERT INTO users (username, password, role, full_name, email, created_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (username, hash_password(password), role, full_name, email, local_now()),
         )
         return int(cur.lastrowid)
 
@@ -279,8 +295,14 @@ def add_patient(name: str, contact: str, diagnosis: str, consent: bool = True) -
         cur = conn.execute(
             """INSERT INTO patients
                (name, contact, diagnosis, consent_given, date_added)
-               VALUES (?, ?, ?, ?, datetime('now','localtime'))""",
-            (name.strip(), contact.strip(), diagnosis.strip(), int(bool(consent))),
+               VALUES (?, ?, ?, ?, ?)""",
+            (
+                name.strip(),
+                contact.strip(),
+                diagnosis.strip(),
+                int(bool(consent)),
+                local_now(),
+            ),
         )
         _touch_sync(conn)
         return int(cur.lastrowid)
@@ -355,17 +377,19 @@ def get_setting(key: str, default: str = "") -> str:
 def set_setting(key: str, value: str) -> None:
     with db() as conn:
         conn.execute(
-            """INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now','localtime'))
+            """INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
                ON CONFLICT(key) DO UPDATE SET value = excluded.value,
                updated_at = excluded.updated_at""",
-            (key, str(value)),
+            (key, str(value), local_now()),
         )
 
 
 def _touch_sync(conn: sqlite3.Connection) -> None:
+    now = local_now()
     conn.execute(
-        """INSERT INTO settings (key, value, updated_at) VALUES ('last_sync', datetime('now','localtime'), datetime('now','localtime'))
-           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at"""
+        """INSERT INTO settings (key, value, updated_at) VALUES ('last_sync', ?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at""",
+        (now, now),
     )
 
 
@@ -373,14 +397,17 @@ def run_retention_check(retention_days: int) -> int:
     """Delete records older than the retention window (GDPR storage limitation)."""
     if retention_days < 1:
         raise ValueError("Retention period must be at least 1 day.")
+    cutoff = (datetime.now(CLINIC_TZ) - timedelta(days=int(retention_days))).strftime("%Y-%m-%d")
     with db() as conn:
         cur = conn.execute(
-            "DELETE FROM patients WHERE date(date_added) < date('now','localtime', ?)",
-            (f"-{int(retention_days)} days",),
+            "DELETE FROM patients WHERE date(date_added) < ?",
+            (cutoff,),
         )
+        now = local_now()
         conn.execute(
-            """INSERT INTO settings (key, value, updated_at) VALUES ('last_retention_check', datetime('now','localtime'), datetime('now','localtime'))
-               ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at"""
+            """INSERT INTO settings (key, value, updated_at) VALUES ('last_retention_check', ?, ?)
+               ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at""",
+            (now, now),
         )
         _touch_sync(conn)
         return cur.rowcount

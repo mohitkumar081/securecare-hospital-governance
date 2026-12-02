@@ -82,7 +82,7 @@ flowchart LR
 - Every database call is wrapped in `safe()` with `try/except`, so failures show a recoverable message.
 - Date and timestamp columns are indexed for responsive filtering.
 - CSV downloads provide recovery copies of patient data and audit events.
-- SQLite timestamps use local time via `datetime('now','localtime')`; a one-time migration converts legacy UTC values.
+- Timestamps are generated in Python using `Asia/Karachi`, so deployed Cloud instances show clinic time instead of the server's UTC clock; a one-time migration converts legacy UTC values.
 
 ### Analytics and retention
 
@@ -128,7 +128,7 @@ flowchart LR
 ## Getting started
 
 ```powershell
-cd Assignment4
+cd securecare-hospital-governance
 py -m venv .venv
 .\.venv\Scripts\activate
 pip install -r requirements.txt
@@ -140,7 +140,7 @@ Optional notebook walkthrough:
 
 ```powershell
 pip install notebook
-jupyter notebook Assignment4.ipynb
+jupyter notebook walkthrough.ipynb
 ```
 
 ### Seed users
@@ -160,7 +160,7 @@ Change or remove these credentials before deploying anywhere real.
 ## Project structure
 
 ```text
-Assignment4/
+securecare-hospital-governance/
 ├── app.py                      # Streamlit pages, forms and session handling
 ├── database.py                 # Schema, seeding, CRUD, retention, CSV export
 ├── security.py                 # Hashing, masking, validation, Fernet encryption
@@ -168,14 +168,14 @@ Assignment4/
 ├── rbac.py                     # Permission matrix and require() guard
 ├── ui.py                       # Design system and CSS
 ├── fonts.py                    # Offline embedded font
-├── Assignment4.ipynb           # Commented walkthrough
+├── walkthrough.ipynb          # Commented walkthrough
 ├── requirements.txt
 ├── assets/logo.png
 ├── .streamlit/config.toml      # Dark theme configuration
-└── report/
-    ├── generate_report.py      # Rebuilds the PDF from markdown + captures
-    └── Assignment4_Report.md   # Editable report source
+└── .gitignore                  # Keeps local data, secrets and deliverables out of Git
 ```
+
+`hospital.db` and `secret.key` are generated locally on the first run and are intentionally not tracked.
 
 ---
 
@@ -184,16 +184,16 @@ Assignment4/
 - `.streamlit/config.toml` locks the application to the dark theme so screenshots and exports stay consistent.
 - `secret.key` is generated locally on first run and is used by Fernet. Regenerating it invalidates existing ciphertext, which is fine for a fresh demo database.
 - `hospital.db` is created automatically by `init_db()`; deleting it resets the application to seed state.
-- All timestamps are stored and displayed in the machine's local timezone.
+- All timestamps are generated in the clinic timezone (`Asia/Karachi`) so the same time is shown locally and on a UTC cloud host.
 
 ---
 
 ## Verification
 
 ```powershell
-python -m py_compile app.py ui.py fonts.py database.py security.py audit.py rbac.py report/generate_report.py
+python -m py_compile app.py ui.py fonts.py database.py security.py audit.py rbac.py
 python database.py
-python report/generate_report.py
+streamlit run app.py
 ```
 
 The repository has been checked for:
