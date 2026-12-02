@@ -37,6 +37,7 @@ from database import (
     fetch_patients,
     get_setting,
     init_db,
+    local_now,
     patient_ids,
     run_retention_check,
     set_setting,
@@ -483,7 +484,7 @@ if current_role == "admin":
             if last_check:
                 try:
                     due = datetime.fromisoformat(last_check) + timedelta(hours=24)
-                    remaining = due - datetime.now()
+                    remaining = due - datetime.fromisoformat(local_now())
                     st.markdown(
                         f'<div class="status-line" style="color:#243B53;border-color:#DCE4EC;">'
                         f'<span>Last retention check</span><span>{last_check}</span></div>'

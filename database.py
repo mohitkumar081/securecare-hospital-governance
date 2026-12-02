@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS users (
     username     TEXT NOT NULL UNIQUE,
     password     TEXT NOT NULL,              -- PBKDF2 hash, not plaintext
     role         TEXT NOT NULL CHECK (role IN ('admin', 'doctor', 'receptionist')),
-    created_at   TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    created_at   TEXT NOT NULL DEFAULT (datetime('now','+5 hours'))
 );
 
 CREATE TABLE IF NOT EXISTS patients (
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS patients (
     enc_contact          TEXT,
     enc_diagnosis        TEXT,
     consent_given        INTEGER NOT NULL DEFAULT 0 CHECK (consent_given IN (0, 1)),
-    date_added           TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    date_added           TEXT NOT NULL DEFAULT (datetime('now','+5 hours'))
 );
 
 CREATE TABLE IF NOT EXISTS logs (
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS logs (
     username  TEXT,
     role      TEXT,
     action    TEXT NOT NULL,
-    timestamp TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+    timestamp TEXT NOT NULL DEFAULT (datetime('now','+5 hours')),
     details   TEXT,
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS logs (
 CREATE TABLE IF NOT EXISTS settings (
     key        TEXT PRIMARY KEY,
     value      TEXT NOT NULL,
-    updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    updated_at TEXT NOT NULL DEFAULT (datetime('now','+5 hours'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_logs_timestamp ON logs(timestamp);
